@@ -1,5 +1,5 @@
 
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
     id SERIAL PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
     email VARCHAR(255) UNIQUE NOT NULL,
@@ -12,7 +12,7 @@ CREATE TABLE users (
 );
 
 
-CREATE TABLE events (
+CREATE TABLE IF NOT EXISTS events (
     id SERIAL PRIMARY KEY,
     title VARCHAR(255) NOT NULL,
     description TEXT NOT NULL,
@@ -27,17 +27,19 @@ CREATE TABLE events (
 
     price NUMERIC(10, 2) NOT NULL CHECK (price >= 0),
 
-    organizer_id INTEGER NOT NULL
-        REFERENCES users(id) ON DELETE RESTRICT,
+    organizer_id INTEGER NOT NULL REFERENCES users(id),
 
     created_at TIMESTAMP NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMP NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE bookings (
+CREATE TABLE IF NOT EXISTS bookings (
     id SERIAL PRIMARY KEY,
+
+		-- if events deleted then all bookings related to that event will be deleted
     event_id INTEGER NOT NULL REFERENCES events(id) ON DELETE CASCADE,
-    attendee_id INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+
+    attendee_id INTEGER NOT NULL REFERENCES users(id),
 
     tickets_booked INTEGER NOT NULL CHECK (tickets_booked > 0),
     total_price NUMERIC(10, 2) NOT NULL CHECK (total_price >= 0),

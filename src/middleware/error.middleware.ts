@@ -4,6 +4,11 @@ interface CustomError extends Error {
   statusCode?: number;
 }
 
+interface errorResponse {
+  success: boolean;
+  message: string;
+}
+
 export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
   const customError = err as CustomError;
   const statusCode = customError.statusCode || 500;
@@ -11,9 +16,7 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     ? customError.message
     : "Internal Server Error";
 
-  // TODO: custom error responce interface later
-
-  const response = {
+  const response: errorResponse = {
     success: false,
     message: message,
   };
