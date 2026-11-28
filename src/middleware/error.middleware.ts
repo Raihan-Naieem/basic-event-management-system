@@ -15,16 +15,13 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
       .json({ success: false, message: err.message, errors: err.errors });
   }
 
-  // in dev
-  return res.status(400).json({
-    success: false,
-    message: err.message || "no message",
-    stack: err.stack || "no stack",
-  });
+  if (err instanceof Error) {
+    console.error(err.stack || "no stack");
+  }
 
-  // // for any other error we should not give error information
-  // return res.status(500).json({
-  //   success: false,
-  //   message: "Internal Server Error",
-  // });
+  // for any other error we should not give error information
+  return res.status(500).json({
+    success: false,
+    message: "Internal Server Error",
+  });
 };

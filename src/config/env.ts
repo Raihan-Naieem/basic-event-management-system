@@ -1,4 +1,4 @@
-import z from "zod/v3";
+import { z } from "zod/v4";
 
 const environmentSchema = z.object({
   DATABASE_URL: z.string().nonempty("database url cannot be empty"),
