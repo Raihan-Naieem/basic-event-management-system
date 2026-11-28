@@ -50,3 +50,41 @@ CREATE TABLE IF NOT EXISTS bookings (
 );
 
 
+-- auto update updated at at UPDATE 
+
+CREATE OR REPLACE FUNCTION set_updated_at()
+RETURNS TRIGGER AS $$
+BEGIN
+	NEW.updated_at = NOW();
+	RETURN NEW;
+END
+$$ LANGUAGE plpgsql;
+
+
+DROP TRIGGER IF EXISTS set_updated_at_trigger_for_users ON users;
+DROP TRIGGER IF EXISTS set_updated_at_trigger_for_events ON events;
+DROP TRIGGER IF EXISTS set_updated_at_trigger_for_bookings ON bookings;
+
+CREATE TRIGGER set_updated_at_trigger_for_users
+BEFORE UPDATE ON users
+FOR EACH ROW
+EXECUTE FUNCTION set_updated_at();
+
+CREATE TRIGGER set_updated_at_trigger_for_events
+BEFORE UPDATE ON events
+FOR EACH ROW
+EXECUTE FUNCTION set_updated_at();
+
+CREATE TRIGGER set_updated_at_trigger_for_bookings
+BEFORE UPDATE ON bookings
+FOR EACH ROW
+EXECUTE FUNCTION set_updated_at();
+
+
+
+
+
+
+
+
+
