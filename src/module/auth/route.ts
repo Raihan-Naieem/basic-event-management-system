@@ -4,12 +4,27 @@ import { authController } from "./controller";
 import { sendResponse } from "../../utils/requestFormatter";
 import { USER_ROLE, type Role } from "../../types";
 import { auth } from "../../middleware/auth.middleware";
+import { validate } from "../../middleware/requestValidator.middleware";
+import { UserSchema } from "./interface";
 
 const router = Router();
 
 router.get("/", asyncHandler(authController.getAllUser));
-router.post("/signup", asyncHandler(authController.createUser));
-router.post("/login", asyncHandler(authController.loginUser));
+router.post(
+  "/signup",
+  validate(UserSchema),
+  asyncHandler(authController.createUser),
+);
+router.post(
+  "/login",
+  validate(
+    UserSchema.pick({
+      email: true,
+      password: true,
+    }),
+  ),
+  asyncHandler(authController.loginUser),
+);
 
 // test attendee
 const test1: RequestHandler = async (req, res) => {
