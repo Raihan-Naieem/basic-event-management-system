@@ -8,5 +8,10 @@ const UserSchema = z.object({
   role: z.enum(["attendee", "organizer"]).optional(),
 });
 
-// typescript type check
 export type IUser = { id: number } & z.infer<typeof UserSchema>;
+export interface LoginResponce {
+  token: string;
+  user: Omit<IUser, "password">;
+}
+
+// typescript type check

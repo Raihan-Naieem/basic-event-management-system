@@ -2,7 +2,7 @@ import { app } from "./app";
 import { initDB } from "./config/db";
 import { config } from "./config/env";
 
-const PORT = config.data?.PORT;
+const PORT = config.PORT;
 
 await initDB();
 

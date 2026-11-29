@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { readFile } from "node:fs";
 
 export const pool = new Pool({
-  connectionString: config.data?.DATABASE_URL,
+  connectionString: config.DATABASE_URL,
 });
 
 export const initDB = async () => {

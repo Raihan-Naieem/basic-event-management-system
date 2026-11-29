@@ -1,7 +1,7 @@
 import type { RequestHandler } from "express";
 import { authService } from "./service";
 import { sendResponse } from "../../utils/requestFormatter";
-import type { IUser } from "./interface";
+import type { IUser, LoginResponce } from "./interface";
 import { AppError } from "../../utils/AppError";
 
 // only errors like undefine results from service should be in here
@@ -33,7 +33,7 @@ const loginUser: RequestHandler = async (req, res) => {
   const user: Pick<IUser, "email" | "password"> = req.body;
   const result = await authService.loginUser(user);
   if (!result) throw new AppError("Failure in user login");
-  sendResponse<Omit<IUser, "password">>(res, {
+  sendResponse<LoginResponce>(res, {
     statusCode: 200,
     message: "user logged in successfully!",
     data: result,
