@@ -8,7 +8,7 @@ import { AppError } from "../../utils/AppError";
 
 const getAllUser: RequestHandler = async (_req, res) => {
   const result = await authService.getAllUsers();
-  if (!result) throw new AppError("Failure retriving all user");
+  if (!result) throw new AppError("Failure retriving all users");
 
   sendResponse<IUser[]>(res, {
     statusCode: 200,

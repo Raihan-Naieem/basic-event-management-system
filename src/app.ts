@@ -4,6 +4,7 @@ import { errorHandler } from "./middleware/error.middleware";
 import { sendResponse } from "./utils/requestFormatter";
 import { authRoute } from "./module/auth/route";
 import { AppError } from "./utils/AppError";
+import { eventRoute } from "./module/event/route";
 
 const baseURL = "/api/v1";
 
@@ -15,6 +16,7 @@ app.use(cors());
 
 // all routes
 app.use(`${baseURL}/auth`, authRoute);
+app.use(`${baseURL}/event`, eventRoute);
 
 // app.use(`${baseURL}/user`);
 
@@ -27,7 +29,7 @@ app.get("/", (_req, res) => {
 
 // 404 not found handler
 app.use((req, res) => {
-  throw new AppError(`route: "${req.originalUrl}" not found`, 404);
+  throw new AppError(`route: "${req.originalUrl}"" not found"`, 404);
 });
 
 // error middleware last

@@ -3,20 +3,12 @@ import { AppError } from "../utils/AppError";
 import { success } from "zod";
 
 export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
+  console.error(err.stack || "no stack");
   // if our custom appError
   if (err instanceof AppError) {
-    if (!err.errors) {
-      return res
-        .status(err.statusCode)
-        .json({ success: false, message: err.message });
-    }
     return res
       .status(err.statusCode)
-      .json({ success: false, message: err.message, errors: err.errors });
-  }
-
-  if (err instanceof Error) {
-    console.error(err.stack || "no stack");
+      .json({ success: false, message: err.message });
   }
 
   // for any other error we should not give error information

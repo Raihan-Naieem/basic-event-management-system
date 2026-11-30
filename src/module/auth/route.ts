@@ -4,7 +4,7 @@ import { authController } from "./controller";
 import { sendResponse } from "../../utils/requestFormatter";
 import { USER_ROLE, type Role } from "../../types";
 import { auth } from "../../middleware/auth.middleware";
-import { validate } from "../../middleware/requestValidator.middleware";
+import { validateRequest } from "../../middleware/requestValidator.middleware";
 import { UserSchema } from "./interface";
 
 const router = Router();
@@ -12,12 +12,12 @@ const router = Router();
 router.get("/", asyncHandler(authController.getAllUser));
 router.post(
   "/signup",
-  validate(UserSchema),
+  validateRequest(UserSchema),
   asyncHandler(authController.createUser),
 );
 router.post(
   "/login",
-  validate(
+  validateRequest(
     UserSchema.pick({
       email: true,
       password: true,

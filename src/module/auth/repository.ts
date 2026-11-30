@@ -2,8 +2,10 @@ import { pool } from "../../config/db";
 import type { IUser } from "./interface";
 
 const getAllUsers = async (): Promise<IUser[]> => {
-  const { rows } = await pool.query("SELECT * FROM users");
-  console.log(rows);
+  const { rows } = await pool.query(
+    `SELECT * FROM users u
+		 ORDER BY u.id`,
+  );
   return rows as IUser[];
 };
 

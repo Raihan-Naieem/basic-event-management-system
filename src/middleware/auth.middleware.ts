@@ -14,9 +14,9 @@ export const auth = (roles: Role[]) => {
 
     let token = req.headers.authorization;
 
-    if (token?.startsWith("Bearer")) token = token.slice(7);
-
     if (!token) throw new AppError("Invalid Credential", 401);
+
+    if (token.startsWith("Bearer")) token = token.slice(7);
 
     const decode = verify(token, config.JWT_SECRET) as AuthPayload;
 
