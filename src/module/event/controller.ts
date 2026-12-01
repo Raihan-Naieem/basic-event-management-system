@@ -20,13 +20,15 @@ const getAllEvents: RequestHandler = async (req, res) => {
 const getEventsByID: RequestHandler = async (req, res) => {
   const { id } = req.params;
 
-  const result: IEvent & IUser = await eventService.getEventsByID(Number(id));
+  const result = await eventService.getEventsByID(Number(id));
 
   if (!result)
     throw new AppError(`Failure in retriving events with id ${id}`, 404);
 
-  const { organizer_id, name, email, ...resultWithOutUser } = result;
+  const { organizer_id, name, email, password, ...resultWithOutUser } = result;
 
+  // organizer details in organizer
+  // removed password
   const formattedResult = {
     ...resultWithOutUser,
     organizer_id: organizer_id,

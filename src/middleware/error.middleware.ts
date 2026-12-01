@@ -1,6 +1,5 @@
 import type { ErrorRequestHandler } from "express";
 import { AppError } from "../utils/AppError";
-import { success } from "zod";
 
 export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
   console.error(err.stack || "no stack");

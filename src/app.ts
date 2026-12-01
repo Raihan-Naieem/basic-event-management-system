@@ -5,6 +5,8 @@ import { sendResponse } from "./utils/requestFormatter";
 import { authRoute } from "./module/auth/route";
 import { AppError } from "./utils/AppError";
 import { eventRoute } from "./module/event/route";
+import { bookingRoute } from "./module/booking/route";
+import { testMiddleware } from "./middleware/test.middleware";
 
 const baseURL = "/api/v1";
 
@@ -13,10 +15,12 @@ export const app = express();
 // middlewares
 app.use(express.json());
 app.use(cors());
+app.use(testMiddleware);
 
 // all routes
 app.use(`${baseURL}/auth`, authRoute);
-app.use(`${baseURL}/event`, eventRoute);
+app.use(`${baseURL}/events`, eventRoute);
+app.use(`${baseURL}/bookings`, bookingRoute);
 
 // app.use(`${baseURL}/user`);
 

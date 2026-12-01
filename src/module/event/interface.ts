@@ -12,6 +12,9 @@ export const EventBaseSchema = z.object({
   available_seats: z.number().min(0, "available seats cannot be negative"),
   price: z.number().min(0, "price cannot be negative"),
   organizer_id: z.number().optional(),
+
+  created_at: z.string().optional(),
+  updated_at: z.string().optional(),
 });
 
 export const EventSchema = EventBaseSchema.refine(

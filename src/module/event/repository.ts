@@ -15,7 +15,7 @@ const getAllEvents = async (): Promise<IEvent[] | undefined> => {
 
 const getEventsByTitle = async () => {};
 
-const getEventsByID = async (id: number): Promise<IEvent & IUser> => {
+const getEventsByID = async (id: number) => {
   const { rows } = await pool.query(
     `SELECT *
 		 FROM events e
@@ -24,7 +24,7 @@ const getEventsByID = async (id: number): Promise<IEvent & IUser> => {
     [id],
   );
 
-  return rows[0];
+  return rows[0] as (IEvent & IUser) | undefined;
 };
 
 const createEvent = async (event: IEvent): Promise<IEvent | undefined> => {
@@ -61,6 +61,7 @@ const createEvent = async (event: IEvent): Promise<IEvent | undefined> => {
   return rows[0] as IEvent | undefined;
 };
 
+// FIX: below code is a business logic, shipped to service instade of repo
 const updateEventByID = async (id: number, updatedEvent: Partial<IEvent>) => {
   // check if event exists
   const event = await getEventsByID(id);
@@ -75,6 +76,7 @@ const updateEventByID = async (id: number, updatedEvent: Partial<IEvent>) => {
   return rows[0] as IEvent;
 };
 
+// FIX: below code is a business logic, shipped to service instade of repo
 const deleteEventByID = async (id: number): Promise<number> => {
   // check if event exists
   const event = await getEventsByID(id);
