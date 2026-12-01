@@ -5,6 +5,9 @@ import { readFile } from "node:fs";
 
 export const pool = new Pool({
   connectionString: config.DATABASE_URL,
+  max: 5,
+  idleTimeoutMillis: 30000,
+  connectionTimeoutMillis: 10000,
 });
 
 export const initDB = async () => {

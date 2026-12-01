@@ -3,10 +3,9 @@ import { sendResponse } from "../../utils/requestFormatter";
 import type { IEvent } from "./interface";
 import { eventService } from "./service";
 import { AppError } from "../../utils/AppError";
-import type { IUser } from "../auth/interface";
 import type { AuthPayload } from "../../types";
 
-const getAllEvents: RequestHandler = async (req, res) => {
+const getAllEvents: RequestHandler = async (_req, res) => {
   const result = await eventService.getAllEvents();
 
   if (!result) throw new AppError("Failure retriving all events", 404);

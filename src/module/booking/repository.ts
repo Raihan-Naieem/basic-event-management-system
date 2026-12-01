@@ -1,29 +1,7 @@
-import { length } from "zod/mini";
 import { pool } from "../../config/db";
-import { dynamicUpdateQueryHelper } from "../../utils/dynamicUpdateQueryHelper";
 import type { IEvent } from "../event/interface";
 import { BOOKING_STATUS, type IBooking } from "./interface";
 
-// // no need updateHelper cuz update attribute is fixed
-// const bookEventTickets = async ({
-//   event_id,
-//   tickets_booked,
-//   attendee_id,
-// }: Pick<IBooking, "event_id" | "tickets_booked" | "attendee_id">) => {
-//   const { rows } = await pool.query(
-//     `UPDATE bookings
-// 		 SET tickets_booked = $2, attendee_id = $3
-// 		 WHERE event_id = $1
-// 		 RETURNING *`,
-//     [event_id, tickets_booked, attendee_id],
-//   );
-//
-//   if (rows.length === 0) return [];
-//   return rows[0] as IBooking;
-// };
-
-// gets only booking and events stuff
-// user(attendee) is from req.user
 const getUserBooking = async (userID: number) => {
   console.log(`db user id : ${userID}`);
   const { rows } = await pool.query(

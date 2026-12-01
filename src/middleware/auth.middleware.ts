@@ -1,5 +1,5 @@
 import { verify } from "jsonwebtoken";
-import { USER_ROLE, type AuthPayload, type Role } from "../types";
+import { type AuthPayload, type Role } from "../types";
 import { AppError } from "../utils/AppError";
 import { asyncHandler } from "./asyncHandler.middleware";
 import { config } from "../config/env";
@@ -10,12 +10,12 @@ export const auth = (roles: Role[]) => {
     // authorization: {token}
     // authorization: Bearer {token}
     //                ^^^^^^^
-    //                1234567
+    //                1234567 (7 chars)
 
     let token = req.headers.authorization;
     if (!token) throw new AppError("Missing token", 401);
 
-    if (token.startsWith("Bearer")) token = token.slice(7);
+    if (token.startsWith("Bearer")) token = token.slice(7); // cuts of 1st 7 chars
 
     let decode = null;
 

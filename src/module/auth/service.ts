@@ -47,6 +47,7 @@ const loginUser = async (
     role: loggedInUser.role,
   } as AuthPayload;
 
+  // TODO: put jwt stuff in utils
   const accessToken = sign(jwtPayLoad, config.JWT_SECRET, {
     expiresIn: config.JWT_EXPIRES_IN as SignOptions["expiresIn"], // weird typescript error with out the as stuff
   });

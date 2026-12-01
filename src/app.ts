@@ -30,8 +30,8 @@ app.get("/", (_req, res) => {
 });
 
 // 404 not found handler
-app.use((req, res) => {
-  throw new AppError(`route: "${req.originalUrl}"" not found"`, 404);
+app.use((req, _res) => {
+  throw new AppError(`route: (${req.originalUrl}) not found"`, 404);
 });
 
 // error middleware last

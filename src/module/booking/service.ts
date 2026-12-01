@@ -1,6 +1,6 @@
-import { USER_ROLE, type AuthPayload } from "../../types";
+import type { AuthPayload } from "../../types";
 import { AppError } from "../../utils/AppError";
-import type { IEvent } from "../event/interface";
+import { USER_ROLE } from "../auth/interface";
 import { eventRepository } from "../event/repository";
 import { BOOKING_STATUS, type IBooking } from "./interface";
 import { bookingRepository } from "./repository";

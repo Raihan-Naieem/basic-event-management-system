@@ -1,7 +1,6 @@
 import { z } from "zod/v4";
 
-// FIX: make sure all file read from this enum
-enum USER_ROLE {
+export enum USER_ROLE {
   ATTENDEE = "attendee",
   ORGANIZER = "organizer",
 }
@@ -24,5 +23,3 @@ export interface LoginResponce {
   token: string;
   user: Omit<IUser, "password">;
 }
-
-// typescript type check

@@ -3,8 +3,8 @@ import { asyncHandler } from "../../middleware/asyncHandler.middleware";
 import { eventController } from "./controller";
 import { EventBaseSchema, EventSchema } from "./interface";
 import { auth } from "../../middleware/auth.middleware";
-import { USER_ROLE } from "../../types";
 import { validateRequest } from "../../middleware/requestValidator.middleware";
+import { USER_ROLE } from "../auth/interface";
 
 const router = Router();
 
@@ -25,13 +25,6 @@ router.delete(
 router.post(
   "/",
   auth([USER_ROLE.ORGANIZER]),
-  validateRequest(EventSchema),
-  asyncHandler(eventController.createEvent),
-);
-
-// test
-router.post(
-  "/",
   validateRequest(EventSchema),
   asyncHandler(eventController.createEvent),
 );

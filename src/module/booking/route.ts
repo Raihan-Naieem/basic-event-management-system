@@ -1,10 +1,10 @@
 import { Router } from "express";
-import { USER_ROLE } from "../../types";
 import { validateRequest } from "../../middleware/requestValidator.middleware";
 import { BookingSchema } from "./interface";
 import { auth } from "../../middleware/auth.middleware";
 import { asyncHandler } from "../../middleware/asyncHandler.middleware";
 import { bookingController } from "./controller";
+import { USER_ROLE } from "../auth/interface";
 
 const router = Router();
 

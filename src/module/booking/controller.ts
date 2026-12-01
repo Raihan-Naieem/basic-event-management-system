@@ -1,6 +1,4 @@
 import type { RequestHandler } from "express";
-import type { AuthPayload } from "../../types";
-import { bookingRepository } from "./repository";
 import { bookingService } from "./service";
 import type { IBooking } from "./interface";
 import { sendResponse } from "../../utils/requestFormatter";

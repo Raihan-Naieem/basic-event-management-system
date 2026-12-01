@@ -4,9 +4,8 @@ import { config } from "./config/env";
 
 const PORT = config.PORT;
 
-await initDB();
+// no need cuz NEON is handling it
+// await initDB();
 
-app.listen(PORT, () => {
-  console.log(`Server started on port ${PORT}`);
-  console.log(`click on http://localhost:${PORT}/`);
-});
+// for vercel to pick up
+export default app;

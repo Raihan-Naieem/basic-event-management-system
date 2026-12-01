@@ -1,4 +1,3 @@
-import { CLIENT_RENEG_WINDOW } from "node:tls";
 import { pool } from "../../config/db";
 import type { IUser } from "../auth/interface";
 import type { IEvent } from "./interface";
@@ -61,11 +60,7 @@ const createEvent = async (event: IEvent): Promise<IEvent | undefined> => {
   return rows[0] as IEvent | undefined;
 };
 
-// FIX: below code is a business logic, shipped to service instade of repo
 const updateEventByID = async (id: number, updatedEvent: Partial<IEvent>) => {
-  // check if event exists
-  const event = await getEventsByID(id);
-  if (!event) throw new AppError("Event not found", 404);
   const { updateHelper, values } = dynamicUpdateQueryHelper(updatedEvent);
 
   const { rows } = await pool.query(
@@ -76,12 +71,7 @@ const updateEventByID = async (id: number, updatedEvent: Partial<IEvent>) => {
   return rows[0] as IEvent;
 };
 
-// FIX: below code is a business logic, shipped to service instade of repo
 const deleteEventByID = async (id: number): Promise<number> => {
-  // check if event exists
-  const event = await getEventsByID(id);
-  if (!event) throw new AppError("Event not found", 404);
-
   const { rows } = await pool.query(
     `DELETE FROM events WHERE id = $1 RETURNING id`,
     [id],
