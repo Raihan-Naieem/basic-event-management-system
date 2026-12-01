@@ -1,4 +1,6 @@
 import { AppError } from "../../utils/AppError";
+import { BOOKING_STATUS } from "../booking/interface";
+import { bookingRepository } from "../booking/repository";
 import type { IEvent } from "./interface";
 import { eventRepository } from "./repository";
 
@@ -17,9 +19,17 @@ const createEvent = async (event: IEvent) => {
 const updateEventByID = async (id: number, updateEvent: Partial<IEvent>) => {
   let event = await eventRepository.updateEventByID(id, updateEvent);
 
-  // TODO: do this after coding booking
-  // sum(ticket_books) => sold_seats for booking whose status is confirm
-  const sold_seats = 0;
+  // total sold seats is counted by computing every bookings (whose status is confirm) of a event
+  const bookings = await bookingRepository.getBookingsByEventID(id);
+  let sumOfTicketBooks = 0;
+
+  bookings.forEach((booking) => {
+    if (booking.status === BOOKING_STATUS.CONFIRMED) {
+      sumOfTicketBooks += booking.tickets_booked;
+    }
+  });
+  const sold_seats = sumOfTicketBooks;
+
   // if total_seat is updated
   // set available_seat = new_total_seats - sold_seats
   const { total_seats: new_total_seats } = updateEvent;
@@ -34,9 +44,14 @@ const updateEventByID = async (id: number, updateEvent: Partial<IEvent>) => {
 };
 
 const deleteEventByID = async (id: number) => {
-  // TODO: do this after coding booking
-  // check if event has any booking with status confirm
-  // if yes give 400 Bad Request
+  // checks if event has any booking with status confirm
+  const bookings = await bookingRepository.getBookingsByEventID(id);
+  const hasBookingWithStatusConfirm = bookings.some(
+    (booking) => booking.status === BOOKING_STATUS.CONFIRMED,
+  );
+
+  if (hasBookingWithStatusConfirm)
+    throw new AppError("Cannot delete event with confirm bookings", 400);
 
   const deleteID = await eventRepository.deleteEventByID(id);
   return deleteID;
