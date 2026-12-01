@@ -13,12 +13,12 @@ const getAllEvents = async (): Promise<IEvent[] | undefined> => {
   return rows as IEvent[] | undefined;
 };
 
-const getEventsByTitle = async () => {};
+// const getEventsByTitle = async () => {};
 
 const getEventsByID = async (id: number) => {
   const { rows } = await pool.query(
-    `SELECT *
-		 FROM events e
+    `SELECT e.*, u.name AS name, u.email AS email
+     FROM events e
 		 JOIN users u ON e.organizer_id = u.id
 		 WHERE e.id = $1`,
     [id],

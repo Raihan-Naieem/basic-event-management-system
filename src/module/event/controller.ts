@@ -4,6 +4,7 @@ import type { IEvent } from "./interface";
 import { eventService } from "./service";
 import { AppError } from "../../utils/AppError";
 import type { IUser } from "../auth/interface";
+import type { AuthPayload } from "../../types";
 
 const getAllEvents: RequestHandler = async (req, res) => {
   const result = await eventService.getAllEvents();
@@ -58,6 +59,7 @@ const createEvent: RequestHandler = async (req, res) => {
   const event: IEvent = {
     ...eventWithOutOrganizerID,
     organizer_id: organizerID,
+    available_seats: eventWithOutOrganizerID.total_seats,
   };
 
   const result = await eventService.createEvent(event);
@@ -66,17 +68,23 @@ const createEvent: RequestHandler = async (req, res) => {
 
   sendResponse(res, {
     statusCode: 201,
-    message: "Event created succcessfully",
+    message: "Event created successfully",
     data: result,
   });
 };
 
 const updateEventByID: RequestHandler = async (req, res) => {
   const { id } = req.params;
+  const user = req.user as AuthPayload;
+
+  // internal server error
+  if (!user) throw new AppError();
+
   const updateUser: Partial<IEvent> = req.body;
 
   const result: IEvent = await eventService.updateEventByID(
     Number(id),
+    user,
     updateUser,
   );
 
@@ -92,8 +100,9 @@ const updateEventByID: RequestHandler = async (req, res) => {
 
 const deleteEventByID: RequestHandler = async (req, res) => {
   const { id } = req.params;
+  const user = req.user as AuthPayload;
 
-  const result: number = await eventService.deleteEventByID(Number(id));
+  const result: number = await eventService.deleteEventByID(Number(id), user);
 
   if (!result)
     throw new AppError(`Failure in deleting event with id ${id}`, 404);

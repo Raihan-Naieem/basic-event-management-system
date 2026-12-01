@@ -8,7 +8,7 @@ import { AppError } from "../../utils/AppError";
 
 const getAllUser: RequestHandler = async (_req, res) => {
   const result = await authService.getAllUsers();
-  if (!result) throw new AppError("Failure retriving all users");
+  if (!result) throw new AppError("Failure retriving all users", 404);
 
   sendResponse<IUser[]>(res, {
     statusCode: 200,
@@ -20,11 +20,11 @@ const getAllUser: RequestHandler = async (_req, res) => {
 const createUser: RequestHandler = async (req, res) => {
   const user: IUser = req.body;
   const result = await authService.createUser(user);
-  if (!result) throw new AppError("Failure in creating user");
+  if (!result) throw new AppError("Failure in creating user", 401);
 
   sendResponse<Omit<IUser, "password">>(res, {
     statusCode: 201,
-    message: "Created user successfully!",
+    message: "User registered successfully",
     data: result,
   });
 };
@@ -32,10 +32,10 @@ const createUser: RequestHandler = async (req, res) => {
 const loginUser: RequestHandler = async (req, res) => {
   const user: Pick<IUser, "email" | "password"> = req.body;
   const result = await authService.loginUser(user);
-  if (!result) throw new AppError("Failure in user login");
+  if (!result) throw new AppError("Failure in user login", 401);
   sendResponse<LoginResponce>(res, {
     statusCode: 200,
-    message: "user logged in successfully!",
+    message: "Login successful",
     data: result,
   });
 };

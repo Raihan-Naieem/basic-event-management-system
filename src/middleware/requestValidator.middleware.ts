@@ -3,7 +3,6 @@ import type { ZodType } from "zod";
 import { AppError } from "../utils/AppError";
 
 // validates req.body using zod
-
 export const validateRequest = (schema: ZodType): RequestHandler => {
   return (req, _res, next) => {
     const parse = schema.safeParse(req.body);
@@ -11,16 +10,19 @@ export const validateRequest = (schema: ZodType): RequestHandler => {
     console.log(parse.error?.message);
     console.log(parse.error?.stack);
 
-    if (!parse.success)
-      throw new AppError(
-        parse.error.issues[0]?.message ?? "Invalid Request Body",
-        400,
-        parse.error as any,
-      );
+    if (!parse.success) {
+      // copy paste stuff
+      const errors = parse.error.issues.map((issue) => ({
+        field: issue.path.join(".") || "body",
+        message: issue.message,
+      }));
+
+      throw new AppError("failure in validating request", 400, errors);
+    }
 
     req.body = parse.data;
 
-    console.log("Zod: Request Body parsed successfully!");
+    console.log("Zod: req body parsed!");
     next();
   };
 };

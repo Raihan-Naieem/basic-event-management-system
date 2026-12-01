@@ -4,39 +4,38 @@ import { dynamicUpdateQueryHelper } from "../../utils/dynamicUpdateQueryHelper";
 import type { IEvent } from "../event/interface";
 import { BOOKING_STATUS, type IBooking } from "./interface";
 
-// no need updateHelper cuz update attribute is fixed
-const bookEventTickets = async ({
-  event_id,
-  tickets_booked,
-  attendee_id,
-}: Pick<IBooking, "event_id" | "tickets_booked" | "attendee_id">) => {
-  const { rows } = await pool.query(
-    `UPDATE bookings
-		 SET tickets_booked = $2, attendee_id = $3
-		 WHERE event_id = $1
-		 RETURNING *`,
-    [event_id, tickets_booked, attendee_id],
-  );
-
-  if (rows.length === 0) return [];
-  return rows[0] as IBooking;
-};
+// // no need updateHelper cuz update attribute is fixed
+// const bookEventTickets = async ({
+//   event_id,
+//   tickets_booked,
+//   attendee_id,
+// }: Pick<IBooking, "event_id" | "tickets_booked" | "attendee_id">) => {
+//   const { rows } = await pool.query(
+//     `UPDATE bookings
+// 		 SET tickets_booked = $2, attendee_id = $3
+// 		 WHERE event_id = $1
+// 		 RETURNING *`,
+//     [event_id, tickets_booked, attendee_id],
+//   );
+//
+//   if (rows.length === 0) return [];
+//   return rows[0] as IBooking;
+// };
 
 // gets only booking and events stuff
 // user(attendee) is from req.user
-const getUserBookings = async (userID: number) => {
+const getUserBooking = async (userID: number) => {
   console.log(`db user id : ${userID}`);
   const { rows } = await pool.query(
-    `SELECT * FROM bookings b
+    `SELECT b.*, e.date AS date, e.title AS title, e.location AS location
+     FROM bookings b
 		 JOIN events e ON b.event_id = e.id
 		 WHERE attendee_id = $1
-		 ORDER BY b.id`,
+		 ORDER BY b.created_at DESC`,
     [userID],
   );
 
-  if (rows.length === 0) return [];
-
-  return rows[0] as IBooking & IEvent;
+  return rows as (IBooking & IEvent)[];
 };
 
 const getBookingByID = async (id: number) => {
@@ -76,49 +75,6 @@ const createBooking = async ({
   return rows[0] as IBooking | undefined;
 };
 
-// const updateBookingByID = async (
-//   id: number,
-//   userID: number,
-//   updateBooking: Partial<IBooking>,
-// ) => {
-//   const { updateHelper, values } = dynamicUpdateQueryHelper(updateBooking);
-//
-//   const { rows } = await pool.query(
-//     `UPDATE bookings
-// 		 SET ${updateHelper}
-//      WHERE id = ${id} and attendee_id = ${userID}
-// 		 RETURNING *`,
-//     values,
-//   );
-//
-//   return rows[0] as IBooking | undefined;
-// };
-//
-// const updateBookingByEventID = async (
-//   event_id: number,
-//   userID: number,
-//   updateBooking: Partial<IBooking>,
-// ) => {
-//   const { updateHelper, values } = dynamicUpdateQueryHelper(updateBooking);
-//
-//   console.log(
-//     `UPDATE bookings
-// 		 SET ${updateHelper}
-//      WHERE event_id = ${event_id} and attendee_id = ${userID}
-// 		 RETURNING *`,
-//   );
-//
-//   const { rows } = await pool.query(
-//     `UPDATE bookings
-// 		 SET ${updateHelper}
-//      WHERE event_id = ${event_id} and attendee_id = ${userID}
-// 		 RETURNING *`,
-//     values,
-//   );
-//
-//   return rows[0] as IBooking | undefined;
-// };
-
 const cancelBooking = async (id: number, userID: number) => {
   const { rows } = await pool.query(
     `UPDATE bookings
@@ -132,8 +88,7 @@ const cancelBooking = async (id: number, userID: number) => {
 };
 
 export const bookingRepository = {
-  bookEventTickets,
-  getUserBookings,
+  getUserBooking,
   getBookingByID,
   getBookingsByEventID,
   createBooking,

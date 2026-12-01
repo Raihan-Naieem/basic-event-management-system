@@ -23,7 +23,7 @@ router.post(
     }),
   ),
   auth([USER_ROLE.ATTENDEE, USER_ROLE.ORGANIZER]),
-  asyncHandler(bookingController.bookEventTickets),
+  asyncHandler(bookingController.createBooking),
 );
 
 router.patch(

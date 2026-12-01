@@ -6,7 +6,7 @@ import type { IBooking } from "./interface";
 import { sendResponse } from "../../utils/requestFormatter";
 import { AppError } from "../../utils/AppError";
 
-const bookEventTickets: RequestHandler = async (req, res) => {
+const createBooking: RequestHandler = async (req, res) => {
   const user = req.user;
 
   if (!user) throw new AppError();
@@ -16,7 +16,7 @@ const bookEventTickets: RequestHandler = async (req, res) => {
     "event_id" | "tickets_booked"
   >;
 
-  const result = await bookingService.bookEventTickets(
+  const result = await bookingService.createBooking(
     { event_id, tickets_booked },
     user,
   );
@@ -34,33 +34,38 @@ const getUserBooking: RequestHandler = async (req, res) => {
   const userID = req.user?.id;
   if (!userID) throw new AppError();
 
-  const result = await bookingService.getUserBooking(userID);
+  const results = await bookingService.getUserBooking(userID);
+  if (!results) throw new AppError("Failure retriving bookings", 404);
 
-  console.log(result ?? "no result");
+  if (results.length === 0) {
+    return sendResponse(res, {
+      statusCode: 200,
+      message: "Bookings retrieved successfully",
+      data: [],
+    });
+  }
 
-  if (!result) throw new AppError("Failure retriving bookings", 404);
-
-  const { event_id, title, date, location } = result;
-
-  // assinment requirement
-  const formattedResult = {
-    id: result.id,
-    event: {
-      id: event_id,
-      title: title,
-      date: date,
-      location: location,
-    },
-    tickets_booked: result.tickets_booked,
-    total_price: result.total_price,
-    status: result.status,
-    created_at: result.created_at,
-  };
+  const formattedResults = results.map((result) => {
+    const { event_id, title, date, location } = result;
+    return {
+      id: result.id,
+      event: {
+        id: event_id,
+        title: title,
+        date: date,
+        location: location,
+      },
+      tickets_booked: result.tickets_booked,
+      total_price: result.total_price,
+      status: result.status,
+      created_at: result.created_at,
+    };
+  });
 
   sendResponse(res, {
     statusCode: 200,
-    message: "Booking retrieved successfully",
-    data: formattedResult,
+    message: "Bookings retrieved successfully",
+    data: formattedResults,
   });
 };
 
@@ -81,7 +86,7 @@ const cancelBooking: RequestHandler = async (req, res) => {
 };
 
 export const bookingController = {
-  bookEventTickets,
+  createBooking,
   getUserBooking,
   cancelBooking,
 };

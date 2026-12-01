@@ -6,7 +6,7 @@ import { BOOKING_STATUS, type IBooking } from "./interface";
 import { bookingRepository } from "./repository";
 
 // for future me: this needs a transaction
-const bookEventTickets = async (
+const createBooking = async (
   { event_id, tickets_booked }: Pick<IBooking, "event_id" | "tickets_booked">,
   user: AuthPayload,
 ) => {
@@ -14,8 +14,8 @@ const bookEventTickets = async (
 
   if (!event) throw new AppError("Event does not exist", 404);
 
-  if (user.role === USER_ROLE.ORGANIZER)
-    throw new AppError("Organizers cannot book their own events!", 403);
+  if (user.role === USER_ROLE.ORGANIZER && user.id === event.organizer_id)
+    throw new AppError("Organizer cannot book their own events!", 403);
 
   if (Date.now() > event.date.getTime())
     throw new AppError("Cannot book, event date already passed!", 400);
@@ -44,6 +44,7 @@ const bookEventTickets = async (
     throw new AppError();
   }
 
+  // deleted bookings ticket seat should return to the events available seat
   const reduce_available_seats = event.available_seats - tickets_booked;
 
   const updatedEvent = await eventRepository.updateEventByID(event_id, {
@@ -58,18 +59,11 @@ const bookEventTickets = async (
     throw new AppError();
   }
 
-  return await bookingRepository.bookEventTickets({
-    event_id,
-    tickets_booked,
-    attendee_id: user.id,
-  });
+  return createBooking;
 };
 
 const getUserBooking = async (userID: number) => {
-  const booking = await bookingRepository.getBookingByID(userID);
-  if (!booking) throw new AppError("Booking not found", 404);
-
-  return (await bookingRepository.getUserBookings(userID)) as IBooking & IEvent;
+  return await bookingRepository.getUserBooking(userID);
 };
 
 const cancelBooking = async (id: number, userID: number) => {
@@ -106,7 +100,7 @@ const cancelBooking = async (id: number, userID: number) => {
 };
 
 export const bookingService = {
-  bookEventTickets,
+  createBooking,
   getUserBooking,
   cancelBooking,
 };

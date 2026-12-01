@@ -1,13 +1,21 @@
 import type { ErrorRequestHandler } from "express";
 import { AppError } from "../utils/AppError";
 
-export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
-  console.error(err.stack || "no stack");
+export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
+  console.error(error.stack || "no stack");
   // if our custom appError
-  if (err instanceof AppError) {
-    return res
-      .status(err.statusCode)
-      .json({ success: false, message: err.message });
+  if (error instanceof AppError) {
+    if (error.errors) {
+      return res.status(error.statusCode).json({
+        success: false,
+        message: error.message,
+        errors: error.errors,
+      });
+    }
+    return res.status(error.statusCode).json({
+      success: false,
+      message: error.message,
+    });
   }
 
   // for any other error we should not give error information
